@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Luxury Birthday - Hitesh Special</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Montserrat:wght@200;400;700&display=swap');
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: #000; overflow: hidden; color: #d4af37;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        /* Petals canvas setting */
+        #petalsCanvas { z-index: 2; }
+
+        .container {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column; text-align: center; z-index: 10;
+        }
+
+        /* --- Luxury PIN Screen --- */
+        #pin-screen { background: #000; z-index: 100; transition: 1s; }
+        .pin-box {
+            padding: 50px; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 20px;
+            background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+        }
+        input {
+            background: transparent; border: none; border-bottom: 2px solid #d4af37;
+            color: #fff; font-size: 24px; text-align: center; padding: 10px; margin-top: 20px;
+            outline: none; width: 220px; font-family: 'Montserrat'; letter-spacing: 5px;
+        }
+        .unlock-btn {
+            margin-top: 40px; background: linear-gradient(45deg, #8a6d3b, #d4af37);
+            color: #000; padding: 15px 45px; border: none; font-weight: bold;
+            cursor: pointer; letter-spacing: 3px; border-radius: 5px; transition: 0.3s;
+        }
+        .unlock-btn:active { transform: scale(0.9); }
+
+        /* --- Advanced Animated Countdown --- */
+        #countdown-screen { display: none; }
+        .portal {
+            width: 300px; height: 300px; border: 2px solid #d4af37; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 30px #d4af37, inset 0 0 30px #d4af37;
+            animation: portalRotate 2s linear infinite;
+        }
+        @keyframes portalRotate { 
+            0% { border-radius: 45% 55% 50% 50% / 50% 50% 45% 55%; transform: rotate(0deg); }
+            100% { border-radius: 50% 50% 55% 45% / 45% 55% 50% 50%; transform: rotate(360deg); }
+        }
+        .count-num {
+            font-size: 150px; font-weight: 900; font-family: 'Cinzel';
+            position: absolute; background: linear-gradient(to bottom, #fff, #d4af37);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: numberPop 1s infinite;
+        }
+        @keyframes numberPop {
+            0% { transform: scale(0.5); opacity: 0; filter: blur(10px); }
+            50% { opacity: 1; filter: blur(0); }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        /* --- Premium Celebration Screen --- */
+        #birthday-screen { display: none; opacity: 0; }
+        .reveal { opacity: 1 !important; transition: 2s; }
+
+        .from-header {
+            font-family: 'Montserrat'; font-weight: 200; font-size: 16px;
+            letter-spacing: 8px; color: #fff; margin-bottom: 20px;
+            text-transform: uppercase; opacity: 0;
+            animation: slideDown 2s forwards 0.5s;
+        }
+
+        .hbd-main {
+            font-family: 'Cinzel'; font-size: clamp(45px, 12vw, 100px);
+            margin: 15px 0; font-weight: 900; line-height: 1.1;
+            background: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fcf6ba, #bf953f);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; opacity: 0;
+            animation: shine 4s linear infinite, scaleIn 2s forwards 1.2s;
+            filter: drop-shadow(0 0 15px rgba(212,175,55,0.5));
+        }
+
+        /* Gold Wish Text */
+        .wish-text {
+            font-family: 'Great Vibes'; font-size: clamp(22px, 5vw, 36px);
+            max-width: 85%; line-height: 1.4; opacity: 0;
+            background: linear-gradient(to right, #bf953f 20%, #fcf6ba 40%, #b38728 60%, #fcf6ba 80%, #bf953f 100%);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite, fadeInUp 2s forwards 2.5s;
+            filter: drop-shadow(0 0 5px rgba(184, 134, 11, 0.3));
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="starsCanvas"></canvas>
+    <canvas id="petalsCanvas"></canvas>
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- 1. PIN Screen -->
+    <div class="container" id="pin-screen">
+        <div class="pin-box">
+            <h2 style="font-family: 'Montserrat'; font-weight: 200; letter-spacing: 5px;">PRIVATE VAULT</h2>
+            <input type="text" id="pinInput" placeholder="DD-MM-YYYY">
+            <br>
+            <button class="unlock-btn" onclick="verify()">UNLOCK MAGIC ✨</button>
+        </div>
+    </div>
+
+    <!-- 2. Animated Countdown -->
+    <div class="container" id="countdown-screen">
+        <div class="portal"></div>
+        <div class="count-num" id="number">10</div>
+    </div>
+
+    <!-- 3. Final Luxury Celebration -->
+    <div class="container" id="birthday-screen">
+        <div class="from-header"><b>Thats Only</b> <br> <b>For My Special Best Friend 💕</b></div>
+        <h1 class="hbd-main">HAPPY <br> BIRTHDAY</h1>
+        <p class="wish-text">
+            "May your life be as beautiful as your smile and as bright as the stars. 
+            On this special day, I wish you all the happiness in the world! ❤️"
+        </p>
+    </div>
+
+    <script>
+        const fwCanvas = document.getElementById('fireworksCanvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        const stCanvas = document.getElementById('starsCanvas');
+        const stCtx = stCanvas.getContext('2d');
+        const ptCanvas = document.getElementById('petalsCanvas');
+        const ptCtx = ptCanvas.getContext('2d');
+
+        let rockets = [], particles = [], petals = [];
+        fwCanvas.width = stCanvas.width = ptCanvas.width = window.innerWidth;
+        fwCanvas.height = stCanvas.height = ptCanvas.height = window.innerHeight;
+
+        // Static Backdoor Stars
+        function initStars() {
+            for(let i=0; i<180; i++) {
+                stCtx.fillStyle = `rgba(255,255,255,${Math.random()})`;
+                stCtx.beginPath();
+                stCtx.arc(Math.random()*stCanvas.width, Math.random()*stCanvas.height, Math.random()*1.3, 0, Math.PI*2);
+                stCtx.fill();
+            }
+        }
+        initStars();
+
+        // --- Dark Pink Flower Petals Class ---
+        class Petal {
+            constructor() {
+                this.x = Math.random() * ptCanvas.width;
+                this.y = Math.random() * ptCanvas.height - ptCanvas.height;
+                this.size = Math.random() * 8 + 5;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.angle = Math.random() * 360;
+                this.spin = Math.random() * 2 - 1;
+                // Dark Pink Colors Variation
+                const pinks = ["#FF1493", "#C71585", "#DB7093", "#FF69B4"];
+                this.color = pinks[Math.floor(Math.random() * pinks.length)];
+            }
+            update() {
+                this.y += this.speed;
+                this.x += Math.sin(this.y / 60); // Swing effect
+                this.angle += this.spin;
+                if (this.y > ptCanvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * ptCanvas.width;
+                }
+            }
+            draw() {
+                ptCtx.save();
+                ptCtx.translate(this.x, this.y);
+                ptCtx.rotate(this.angle * Math.PI / 180);
+                ptCtx.fillStyle = this.color; // Dark Pink
+                ptCtx.beginPath();
+                // Petal shape
+                ptCtx.ellipse(0, 0, this.size, this.size / 1.8, 0, 0, Math.PI * 2);
+                ptCtx.fill();
+                // Adding a slight glow to petals
+                ptCtx.shadowBlur = 5;
+                ptCtx.shadowColor = this.color;
+                ptCtx.restore();
+            }
+        }
+
+        // Initialize Petals
+        for(let i=0; i<60; i++) {
+            petals.push(new Petal());
+        }
+
+        function verify() {
+            if(document.getElementById('pinInput').value === "1-7-2003") {
+                document.getElementById('pin-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('pin-screen').style.display = 'none';
+                    startCountdown();
+                }, 1000);
+            } else { alert("Incorrect PIN!"); }
+        }
+
+        function startCountdown() {
+            document.getElementById('countdown-screen').style.display = 'flex';
+            let c = 10;
+            const t = setInterval(() => {
+                c--;
+                document.getElementById('number').innerText = c;
+                if(c <= 0) {
+                    clearInterval(t);
+                    document.getElementById('countdown-screen').style.display = 'none';
+                    document.getElementById('birthday-screen').style.display = 'flex';
+                    setTimeout(() => document.getElementById('birthday-screen').classList.add('reveal'), 100);
+                    loop();
+                }
+            }, 1000);
+        }
+
+        // --- Rocket Logic ---
+        class Rocket {
+            constructor() {
+                this.x = Math.random() * fwCanvas.width;
+                this.y = fwCanvas.height;
+                this.targetY = fwCanvas.height * 0.2 + Math.random() * fwCanvas.height * 0.3;
+                this.speed = 4;
+            }
+            update() {
+                this.y -= this.speed;
+                if(this.y <= this.targetY) { explode(this.x, this.y); return false; }
+                return true;
+            }
+            draw() {
+                fwCtx.fillStyle = "#d4af37";
+                fwCtx.beginPath(); fwCtx.arc(this.x, this.y, 2, 0, Math.PI*2); fwCtx.fill();
+                fwCtx.strokeStyle = "rgba(212,175,55,0.3)";
+                fwCtx.beginPath(); fwCtx.moveTo(this.x, this.y); fwCtx.lineTo(this.x, this.y+8); fwCtx.stroke();
+            }
+        }
+
+        // --- Slow-Mo Small Heart Particles ---
+        class Particle {
+            constructor(x, y, color, angle) {
+                this.x = x; this.y = y; this.color = color;
+                this.alpha = 1; this.friction = 0.985; this.gravity = 0.012;
+                const t = angle;
+                const r = 24; // Small heart scale
+                this.velocity = {
+                    x: (16 * Math.pow(Math.sin(t), 3)) / r * 4,
+                    y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) / r * 4
+                };
+            }
+            update() {
+                this.velocity.x *= this.friction; this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x; this.y += this.velocity.y;
+                this.alpha -= 0.005;
+            }
+            draw() {
+                fwCtx.save(); fwCtx.globalAlpha = this.alpha;
+                fwCtx.fillStyle = this.color;
+                fwCtx.shadowBlur = 10; fwCtx.shadowColor = this.color;
+                fwCtx.beginPath(); fwCtx.arc(this.x, this.y, 1.5, 0, Math.PI*2); fwCtx.fill();
+                fwCtx.restore();
+            }
+        }
+
+        function explode(x, y) {
+            const colors = ['#ff3366', '#d4af37', '#ffffff', '#ffcc33'];
+            const color = colors[Math.floor(Math.random()*colors.length)];
+            for(let i=0; i<Math.PI*2; i+=0.12) {
+                particles.push(new Particle(x, y, color, i));
+            }
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            fwCtx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+            
+            // Clear and draw petals
+            ptCtx.clearRect(0, 0, ptCanvas.width, ptCanvas.height);
+            petals.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            if(Math.random() < 0.04) rockets.push(new Rocket());
+
+            rockets = rockets.filter(r => {
+                if(r.update()) { r.draw(); return true; }
+                return false;
+            });
+
+            particles.forEach((p, i) => {
+                if(p.alpha > 0) { p.update(); p.draw(); }
+                else { particles.splice(i, 1); }
+            });
+        }
+    </script>
+</body>
+</html>
